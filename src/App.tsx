@@ -16,7 +16,8 @@ type Offer = {
   message: string;
 };
 
-const API = "http://127.0.0.1:8000/api/reports";
+const API_BASE = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+const API = `${API_BASE}/api/reports`;
 
 const types = [
   "Water", "Power", "Road", "Medical", "Food",

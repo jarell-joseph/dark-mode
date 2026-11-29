@@ -1,20 +1,30 @@
 
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from fastapi.middleware.cors import CORSMiddleware
+import os
 import re
 import math
 from collections import Counter
 
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from fastapi.middleware.cors import CORSMiddleware
+
 app = FastAPI(title="Dark Mode API")
 
-# Allow the React frontend to communicate with this backend.
+# Allow the frontend to communicate with the backend.
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173"
+]
+
+# Add the hosted frontend address when deployed.
+frontend_url = os.getenv("FRONTEND_URL")
+
+if frontend_url:
+    allowed_origins.append(frontend_url.rstrip("/"))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -29,7 +39,7 @@ class StatusUpdate(BaseModel):
     status: str
 
 
-# Simple example descriptions used for report classification.
+# Example descriptions used for report classification.
 training_data = {
     "Water": "water taps drinking supply pipes dry",
     "Power": "electricity blackout power outage lights",
@@ -43,7 +53,7 @@ training_data = {
 }
 
 
-# Analyse a report description and suggest a category.
+# Analyse a report and suggest a category.
 def analyse_report(description):
     words = re.findall(r"[a-z]+", description.lower())
     scores = {}
